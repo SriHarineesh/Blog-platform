@@ -1,0 +1,635 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inkwell — Blog Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=DM+Mono:wght@400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1510;
+    --ink-2: #4a4237;
+    --ink-3: #8c7b6b;
+    --paper: #faf8f4;
+    --paper-2: #f2ede4;
+    --paper-3: #e8e0d2;
+    --accent: #c0392b;
+    --accent-2: #e8d5b7;
+    --gold: #b8860b;
+    --border: #d4c9b8;
+    --shadow: rgba(26,21,16,0.08);
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 4px;
+    --transition: 0.18s ease;
+  }
+  body { font-family: var(--font-body); background: var(--paper); color: var(--ink); line-height: 1.7; min-height: 100vh; }
+  
+  /* --- NAV --- */
+  header { background: var(--ink); color: var(--paper); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--accent); }
+  .logo { font-family: var(--font-display); font-size: 1.5rem; color: var(--paper); font-style: italic; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); font-style: normal; }
+  nav { display: flex; gap: 0.5rem; align-items: center; }
+  .btn { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 16px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; transition: var(--transition); letter-spacing: 0.03em; }
+  .btn-ghost { background: transparent; color: var(--paper-3); border-color: rgba(255,255,255,0.2); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--paper); }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: #a93226; }
+  .btn-dark { background: var(--ink); color: var(--paper); border-color: var(--border); }
+  .btn-dark:hover { background: var(--ink-2); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { background: var(--paper-2); }
+  .btn-danger { background: transparent; color: var(--accent); border-color: transparent; padding: 4px 8px; font-size: 0.8rem; }
+  .btn-danger:hover { background: #fdf0ee; }
+  .btn-sm { padding: 4px 12px; font-size: 0.8rem; }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--paper-3); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: white; flex-shrink: 0; }
+
+  /* --- LAYOUT --- */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 340px; gap: 3rem; align-items: start; }
+  
+  /* --- AUTH MODAL --- */
+  .modal-bg { position: fixed; inset: 0; background: rgba(26,21,16,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .modal { background: var(--paper); border-radius: 8px; padding: 2.5rem; width: 100%; max-width: 420px; border: 1px solid var(--border); }
+  .modal h2 { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 0.25rem; }
+  .modal p { color: var(--ink-3); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; }
+  input[type=text], input[type=email], input[type=password], textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-family: var(--font-body); font-size: 0.95rem; background: white; color: var(--ink); transition: border-color var(--transition); resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .form-error { color: var(--accent); font-size: 0.82rem; margin-top: 4px; }
+  .form-toggle { text-align: center; font-size: 0.87rem; color: var(--ink-3); margin-top: 1rem; }
+  .form-toggle a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+  /* --- HERO SECTION --- */
+  .section-header { border-bottom: 2px solid var(--ink); padding-bottom: 0.75rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .section-title { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .section-count { font-size: 0.82rem; color: var(--ink-3); font-family: var(--font-mono); }
+
+  /* --- POST CARDS --- */
+  .post-feed { display: flex; flex-direction: column; gap: 0; }
+  .post-card { padding: 1.5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: var(--transition); }
+  .post-card:first-child { padding-top: 0; }
+  .post-card:hover .post-title { color: var(--accent); }
+  .post-meta { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .post-author-chip { display: flex; align-items: center; gap: 6px; }
+  .post-date { font-size: 0.8rem; color: var(--ink-3); font-family: var(--font-mono); }
+  .post-tag { font-size: 0.72rem; font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; background: var(--paper-2); color: var(--ink-2); padding: 2px 8px; border-radius: 2px; border: 1px solid var(--border); }
+  .post-title { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.3; margin-bottom: 0.4rem; color: var(--ink); transition: color var(--transition); }
+  .post-excerpt { color: var(--ink-2); font-size: 0.92rem; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-footer { margin-top: 0.75rem; display: flex; align-items: center; gap: 1rem; }
+  .post-stat { font-size: 0.8rem; color: var(--ink-3); display: flex; align-items: center; gap: 4px; }
+  .post-actions { display: flex; gap: 0.5rem; margin-left: auto; }
+
+  /* --- FEATURED POST --- */
+  .featured-card { background: var(--ink); color: var(--paper); padding: 2rem; border-radius: 6px; margin-bottom: 2.5rem; cursor: pointer; transition: transform var(--transition); }
+  .featured-card:hover { transform: translateY(-2px); }
+  .featured-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; }
+  .featured-label::before { content: ''; width: 20px; height: 2px; background: var(--accent); }
+  .featured-title { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.25; margin-bottom: 0.75rem; }
+  .featured-excerpt { color: rgba(250,248,244,0.7); font-size: 0.92rem; line-height: 1.65; }
+  .featured-meta { margin-top: 1.25rem; display: flex; align-items: center; gap: 1rem; font-size: 0.82rem; color: rgba(250,248,244,0.55); }
+
+  /* --- SIDEBAR --- */
+  .sidebar { position: sticky; top: 72px; }
+  .sidebar-box { background: white; border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .sidebar-box h3 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+  .sidebar-writers { display: flex; flex-direction: column; gap: 0.75rem; }
+  .writer-row { display: flex; align-items: center; gap: 10px; }
+  .writer-info { flex: 1; min-width: 0; }
+  .writer-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .writer-posts { font-size: 0.78rem; color: var(--ink-3); }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-pill { font-size: 0.78rem; font-family: var(--font-mono); background: var(--paper-2); color: var(--ink-2); padding: 4px 10px; border-radius: 2px; border: 1px solid var(--border); cursor: pointer; transition: var(--transition); }
+  .tag-pill:hover, .tag-pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* --- POST DETAIL --- */
+  .post-detail { max-width: 720px; }
+  .back-btn { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-3); cursor: pointer; margin-bottom: 2rem; transition: color var(--transition); border: none; background: none; font-family: var(--font-body); }
+  .back-btn:hover { color: var(--accent); }
+  .back-btn::before { content: '←'; font-size: 1rem; }
+  .detail-tag { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.75rem; }
+  .detail-title { font-family: var(--font-display); font-size: 2.8rem; line-height: 1.15; margin-bottom: 1rem; }
+  .detail-meta { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+  .detail-author { display: flex; align-items: center; gap: 8px; }
+  .detail-author-name { font-size: 0.9rem; font-weight: 600; }
+  .detail-author-date { font-size: 0.8rem; color: var(--ink-3); font-family: var(--font-mono); }
+  .detail-body { font-size: 1.05rem; line-height: 1.8; color: var(--ink-2); }
+  .detail-body p { margin-bottom: 1.25rem; }
+  
+  /* --- COMMENTS --- */
+  .comments-section { margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--ink); }
+  .comments-section h3 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 1.5rem; }
+  .comment-form { background: var(--paper-2); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem; margin-bottom: 2rem; }
+  .comment-form h4 { font-size: 0.88rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 0.75rem; }
+  .comment-list { display: flex; flex-direction: column; gap: 0; }
+  .comment-item { padding: 1.25rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 12px; }
+  .comment-item:last-child { border-bottom: none; }
+  .comment-body { flex: 1; }
+  .comment-header { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.35rem; }
+  .comment-author { font-size: 0.9rem; font-weight: 600; }
+  .comment-date { font-size: 0.78rem; color: var(--ink-3); font-family: var(--font-mono); }
+  .comment-text { font-size: 0.92rem; color: var(--ink-2); line-height: 1.65; }
+  .comment-actions { margin-top: 6px; display: flex; gap: 0.25rem; }
+  .no-comments { text-align: center; padding: 2rem; color: var(--ink-3); font-style: italic; }
+
+  /* --- WRITE POST --- */
+  .write-header { margin-bottom: 2rem; }
+  .write-header h1 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.25rem; }
+  .write-header p { color: var(--ink-3); font-size: 0.92rem; }
+  .post-editor { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 2rem; }
+  .editor-toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .editor-tag { padding: 4px 12px; font-size: 0.78rem; font-family: var(--font-mono); background: var(--paper-2); border: 1px solid var(--border); border-radius: 2px; cursor: pointer; transition: var(--transition); text-transform: uppercase; letter-spacing: 0.04em; }
+  .editor-tag:hover, .editor-tag.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .title-input { width: 100%; border: none; font-family: var(--font-display); font-size: 2rem; color: var(--ink); background: transparent; margin-bottom: 0.5rem; }
+  .title-input:focus { outline: none; }
+  .title-input::placeholder { color: var(--paper-3); }
+  .body-input { width: 100%; border: none; font-family: var(--font-body); font-size: 1rem; color: var(--ink-2); background: transparent; min-height: 280px; line-height: 1.75; resize: none; }
+  .body-input:focus { outline: none; }
+  .body-input::placeholder { color: var(--paper-3); }
+  .editor-footer { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+  /* --- EMPTY STATES --- */
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--ink-3); }
+  .empty-state h3 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 0.5rem; color: var(--ink-2); }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* --- TOAST --- */
+  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 4px; font-size: 0.88rem; z-index: 500; border-left: 3px solid var(--accent); opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* --- UTILS --- */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 0.5rem; }
+  .full-w { width: 100%; }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Inkwell — a blog platform for creating posts and engaging with comments</h2>
+
+<header>
+  <div class="logo">ink<span>well</span></div>
+  <nav id="nav-area"></nav>
+</header>
+
+<main id="app"></main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= STATE =======
+const STORAGE_KEY = 'inkwell_data_v2';
+
+function defaultData() {
+  const now = Date.now();
+  return {
+    users: [
+      { id: 'u1', name: 'Eleanor Voss', email: 'eleanor@inkwell.io', password: 'demo123', bio: 'Literary journalist & essayist' },
+      { id: 'u2', name: 'Marcus Obi', email: 'marcus@inkwell.io', password: 'demo123', bio: 'Fiction writer and cultural critic' },
+    ],
+    posts: [
+      {
+        id: 'p1', authorId: 'u1', title: 'The Slow Death of Deep Reading',
+        tag: 'Culture', excerpt: 'In an age of infinite scroll and shrinking attention, what happens to the kind of reading that demands everything from us?',
+        body: `Once, reading a long novel was considered a form of civic duty — a training ground for empathy, patience, and complexity. Tolstoy's readers were expected to hold hundreds of characters in mind across thousands of pages, to track moral development across decades of fictional time.\n\nSomething has changed. The average time a person spends with a single webpage has fallen to under a minute. We skim headlines, absorb summaries, consume takes. We have, collectively, developed what researchers call "continuous partial attention" — a state of perpetual half-engagement that prevents the kind of absorption that deep reading requires.\n\nThe novel, at its best, is an empathy machine. It requires that we inhabit another consciousness, surrender our own perspective, sit with uncertainty and moral ambiguity. But this requires sustained focus — the very thing our information environment has made nearly impossible.\n\nThe question is not whether we read less — we do, long-form, attentively — but what we lose when we do.`,
+        createdAt: now - 86400000 * 2, comments: [], likes: 14
+      },
+      {
+        id: 'p2', authorId: 'u2', title: 'On Writing Villains with Genuine Menace',
+        tag: 'Craft', excerpt: 'The most chilling antagonists are not evil by design — they believe themselves to be the hero of their own story.',
+        body: `Every writer knows the flatness of the villain who is simply cruel, who does terrible things because they are bad. These characters exist only to be defeated, to be the obstacle through which the protagonist proves their virtue.\n\nThe more interesting villains are the ones who make a kind of sense. The ones who have a logic — however twisted — that you can almost follow. Hannibal Lecter is terrifying not because he kills, but because he is more intelligent than anyone else in the room, and he knows it. Amy Dunne in Gone Girl is disturbing precisely because her grievances — real or imagined — have a recognizable emotional core.\n\nWhat creates genuine menace is not cruelty but coherence. The best antagonists have an inner life: desires, wounds, a worldview that explains, to themselves at least, everything they do. They are not mirrors of evil; they are people who made choices, each one leading to the next, until they arrived somewhere monstrous.\n\nThe writer's task is to understand that journey — not to endorse it, but to render it with the same care and seriousness that you render your protagonist's.`,
+        createdAt: now - 86400000, comments: [
+          { id: 'c1', authorId: 'u1', text: 'The Amy Dunne example is perfect. She is terrifying because she is not irrational — she is hyperrational, which is somehow worse.', createdAt: now - 3600000 * 5 }
+        ], likes: 23
+      }
+    ],
+    currentUserId: null
+  };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : defaultData();
+  } catch { return defaultData(); }
+}
+
+function saveData(d) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+}
+
+let D = loadData();
+
+// ======= VIEW STATE =======
+let view = { screen: 'home', postId: null, modal: null, editPostId: null, filterTag: null };
+
+// ======= UTILS =======
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function timeAgo(ts) {
+  const diff = Date.now() - ts, m = 60e3, h = 3600e3, day = 86400e3;
+  if (diff < m) return 'just now';
+  if (diff < h) return Math.floor(diff/m) + 'm ago';
+  if (diff < day) return Math.floor(diff/h) + 'h ago';
+  if (diff < day*30) return Math.floor(diff/day) + 'd ago';
+  return new Date(ts).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function getUser(id) { return D.users.find(u=>u.id===id); }
+function getPost(id) { return D.posts.find(p=>p.id===id); }
+function currentUser() { return D.currentUserId ? getUser(D.currentUserId) : null; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2800);
+}
+
+function avatarEl(userId, size=32) {
+  const u = getUser(userId);
+  if (!u) return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${size*0.35}px">?</div>`;
+  const colors = ['#c0392b','#2980b9','#16a085','#8e44ad','#d35400'];
+  const bg = colors[u.id.charCodeAt(1)%colors.length];
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${size*0.35}px;background:${bg}">${initials(u.name)}</div>`;
+}
+
+// ======= RENDER NAV =======
+function renderNav() {
+  const u = currentUser();
+  const nav = document.getElementById('nav-area');
+  if (!u) {
+    nav.innerHTML = `
+      <button class="btn btn-ghost" onclick="showModal('login')">Sign in</button>
+      <button class="btn btn-primary" onclick="showModal('register')">Join free</button>`;
+  } else {
+    nav.innerHTML = `
+      ${view.screen !== 'write' ? `<button class="btn btn-primary btn-sm" onclick="setView('write')">+ New post</button>` : ''}
+      <div class="user-chip">
+        ${avatarEl(u.id, 30)}
+        <span>${u.name.split(' ')[0]}</span>
+      </div>
+      <button class="btn btn-ghost" onclick="logout()">Sign out</button>`;
+  }
+}
+
+// ======= SCREENS =======
+function render() {
+  renderNav();
+  const app = document.getElementById('app');
+  if (view.screen === 'home') app.innerHTML = renderHome();
+  else if (view.screen === 'post') app.innerHTML = renderPostDetail(view.postId);
+  else if (view.screen === 'write') app.innerHTML = renderWrite();
+  renderModal();
+}
+
+function renderHome() {
+  const tags = [...new Set(D.posts.map(p=>p.tag).filter(Boolean))];
+  const filtered = view.filterTag ? D.posts.filter(p=>p.tag===view.filterTag) : D.posts;
+  const sorted = [...filtered].sort((a,b)=>b.createdAt - a.createdAt);
+  const featured = sorted[0];
+  const rest = sorted.slice(1);
+
+  const allAuthors = D.users.filter(u => D.posts.some(p=>p.authorId===u.id))
+    .map(u => ({ ...u, count: D.posts.filter(p=>p.authorId===u.id).length }))
+    .sort((a,b)=>b.count-a.count);
+
+  return `
+  <div class="two-col">
+    <div>
+      <div class="section-header">
+        <span class="section-title">Latest</span>
+        <span class="section-count">${filtered.length} piece${filtered.length!==1?'s':''}</span>
+      </div>
+      ${featured ? `
+      <div class="featured-card" onclick="setView('post','${featured.id}')">
+        <div class="featured-label">Featured</div>
+        <div class="featured-title">${escHtml(featured.title)}</div>
+        <div class="featured-excerpt">${escHtml(featured.excerpt)}</div>
+        <div class="featured-meta">
+          ${avatarEl(featured.authorId, 26)}
+          <span>${escHtml(getUser(featured.authorId)?.name||'Unknown')}</span>
+          <span>·</span>
+          <span>${timeAgo(featured.createdAt)}</span>
+          <span>·</span>
+          <span>💬 ${featured.comments.length}</span>
+        </div>
+      </div>` : ''}
+      <div class="post-feed">
+        ${rest.length === 0 && !featured ? `<div class="empty-state"><h3>No posts yet</h3><p>Be the first to write something.</p></div>` : ''}
+        ${rest.map(post => renderPostCard(post)).join('')}
+      </div>
+    </div>
+    <aside class="sidebar">
+      ${allAuthors.length > 0 ? `
+      <div class="sidebar-box">
+        <h3>Contributors</h3>
+        <div class="sidebar-writers">
+          ${allAuthors.slice(0,5).map(u=>`
+          <div class="writer-row">
+            ${avatarEl(u.id, 36)}
+            <div class="writer-info">
+              <div class="writer-name">${escHtml(u.name)}</div>
+              <div class="writer-posts">${u.count} post${u.count!==1?'s':''}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>` : ''}
+      ${tags.length > 0 ? `
+      <div class="sidebar-box">
+        <h3>Topics</h3>
+        <div class="tag-cloud">
+          <span class="tag-pill ${!view.filterTag?'active':''}" onclick="filterByTag(null)">All</span>
+          ${tags.map(t=>`<span class="tag-pill ${view.filterTag===t?'active':''}" onclick="filterByTag('${t}')">${escHtml(t)}</span>`).join('')}
+        </div>
+      </div>` : ''}
+      ${!currentUser() ? `
+      <div class="sidebar-box" style="background:var(--ink);color:var(--paper)">
+        <h3 style="color:var(--paper);border-bottom-color:rgba(255,255,255,0.15)">Join Inkwell</h3>
+        <p style="font-size:0.88rem;color:rgba(250,248,244,0.65);margin-bottom:1rem;line-height:1.6">Write for an audience that cares about ideas. Share your perspective.</p>
+        <button class="btn btn-primary full-w" onclick="showModal('register')">Create account</button>
+      </div>` : ''}
+    </aside>
+  </div>`;
+}
+
+function renderPostCard(post) {
+  const u = currentUser();
+  const author = getUser(post.authorId);
+  const owned = u && u.id === post.authorId;
+  return `
+  <div class="post-card" onclick="setView('post','${post.id}')">
+    <div class="post-meta">
+      <div class="post-author-chip">${avatarEl(post.authorId,22)}<span style="font-size:0.85rem">${escHtml(author?.name||'Unknown')}</span></div>
+      <span class="post-date">${timeAgo(post.createdAt)}</span>
+      ${post.tag ? `<span class="post-tag">${escHtml(post.tag)}</span>` : ''}
+    </div>
+    <div class="post-title">${escHtml(post.title)}</div>
+    <div class="post-excerpt">${escHtml(post.excerpt)}</div>
+    <div class="post-footer">
+      <span class="post-stat">❤ ${post.likes||0}</span>
+      <span class="post-stat">💬 ${post.comments.length}</span>
+      ${owned ? `
+      <div class="post-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-outline btn-sm" onclick="editPost('${post.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deletePost('${post.id}')">Delete</button>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderPostDetail(postId) {
+  const post = getPost(postId);
+  if (!post) return `<div class="empty-state"><h3>Post not found</h3><button class="btn btn-outline" onclick="setView('home')">Back home</button></div>`;
+  const author = getUser(post.authorId);
+  const u = currentUser();
+  const owned = u && u.id === post.authorId;
+
+  return `
+  <div class="post-detail">
+    <button class="back-btn" onclick="setView('home')">Back to all posts</button>
+    ${post.tag ? `<span class="detail-tag">${escHtml(post.tag)}</span>` : ''}
+    <h1 class="detail-title">${escHtml(post.title)}</h1>
+    <div class="detail-meta">
+      <div class="detail-author">
+        ${avatarEl(post.authorId, 42)}
+        <div>
+          <div class="detail-author-name">${escHtml(author?.name||'Unknown')}</div>
+          <div class="detail-author-date">${timeAgo(post.createdAt)}</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:0.75rem;align-items:center">
+        ${owned ? `
+        <button class="btn btn-outline btn-sm" onclick="editPost('${post.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deletePost('${post.id}')">Delete</button>
+        ` : `
+        <button class="btn btn-outline btn-sm" onclick="likePost('${post.id}')">❤ ${post.likes||0}</button>
+        `}
+      </div>
+    </div>
+    <div class="detail-body">
+      ${post.body.split('\n').filter(l=>l.trim()).map(l=>`<p>${escHtml(l)}</p>`).join('')}
+    </div>
+    <div class="comments-section">
+      <h3>Discussion (${post.comments.length})</h3>
+      ${u ? `
+      <div class="comment-form">
+        <h4>Leave a reply</h4>
+        <textarea id="comment-input" rows="3" placeholder="Share your thoughts..." style="width:100%;margin-bottom:0.75rem"></textarea>
+        <button class="btn btn-dark btn-sm" onclick="submitComment('${post.id}')">Post comment</button>
+      </div>` : `
+      <div style="background:var(--paper-2);border:1px solid var(--border);border-radius:6px;padding:1.25rem;margin-bottom:2rem;text-align:center">
+        <p style="color:var(--ink-3);font-size:0.9rem;margin-bottom:0.75rem">Sign in to join the discussion</p>
+        <button class="btn btn-dark btn-sm" onclick="showModal('login')">Sign in</button>
+      </div>`}
+      <div class="comment-list">
+        ${post.comments.length === 0 ? `<div class="no-comments">No comments yet. Start the conversation.</div>` :
+          [...post.comments].sort((a,b)=>b.createdAt-a.createdAt).map(c => renderComment(c, postId)).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderComment(c, postId) {
+  const u = currentUser();
+  const owned = u && u.id === c.authorId;
+  return `
+  <div class="comment-item" id="comment-${c.id}">
+    ${avatarEl(c.authorId, 36)}
+    <div class="comment-body">
+      <div class="comment-header">
+        <span class="comment-author">${escHtml(getUser(c.authorId)?.name||'Unknown')}</span>
+        <span class="comment-date">${timeAgo(c.createdAt)}</span>
+      </div>
+      <div class="comment-text">${escHtml(c.text)}</div>
+      ${owned ? `<div class="comment-actions"><button class="btn btn-danger" onclick="deleteComment('${postId}','${c.id}')">Delete</button></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderWrite() {
+  const editing = view.editPostId ? getPost(view.editPostId) : null;
+  const tags = ['Culture','Craft','Essays','Science','Tech','Politics','Philosophy','Fiction'];
+  const selTag = editing?.tag || tags[0];
+  return `
+  <div class="write-header">
+    <h1>${editing ? 'Edit post' : 'Write something'}</h1>
+    <p>${editing ? 'Update your piece below.' : 'Your words, your platform. Publish when ready.'}</p>
+  </div>
+  <div class="post-editor">
+    <div class="editor-toolbar">
+      ${tags.map(t=>`<span class="editor-tag ${selTag===t?'sel':''}" onclick="selectTag(this,'${t}')">${t}</span>`).join('')}
+    </div>
+    <input class="title-input" id="ed-title" type="text" placeholder="Your title here..." value="${escHtml(editing?.title||'')}"/>
+    <div class="divider"></div>
+    <textarea class="body-input" id="ed-body" placeholder="Begin writing your piece...">${escHtml(editing?.body||'')}</textarea>
+    <div class="editor-footer">
+      <button class="btn btn-outline" onclick="setView('home')">Cancel</button>
+      <button class="btn btn-primary" onclick="publishPost()">${editing ? 'Update post' : 'Publish'}</button>
+    </div>
+  </div>`;
+}
+
+// ======= MODAL =======
+function showModal(type) { view.modal = type; render(); }
+function hideModal() { view.modal = null; render(); }
+
+function renderModal() {
+  const existing = document.querySelector('.modal-bg');
+  if (existing) existing.remove();
+  if (!view.modal) return;
+  const div = document.createElement('div');
+  div.className = 'modal-bg';
+  div.onclick = (e) => { if(e.target===div) hideModal(); };
+  if (view.modal === 'login') div.innerHTML = loginModal();
+  else if (view.modal === 'register') div.innerHTML = registerModal();
+  document.body.appendChild(div);
+}
+
+function loginModal() {
+  return `<div class="modal">
+    <h2>Welcome back</h2>
+    <p>Sign in to your Inkwell account</p>
+    <div class="form-row"><label>Email</label><input type="email" id="m-email" placeholder="you@example.com"/></div>
+    <div class="form-row"><label>Password</label><input type="password" id="m-password" placeholder="••••••••"/></div>
+    <p class="form-error" id="m-error" style="display:none"></p>
+    <button class="btn btn-primary full-w mt-1" onclick="doLogin()">Sign in</button>
+    <p class="form-toggle">Demo: <a onclick="fillDemo()">use demo credentials</a></p>
+    <div class="form-toggle">No account? <a onclick="showModal('register')">Create one free</a></div>
+  </div>`;
+}
+
+function registerModal() {
+  return `<div class="modal">
+    <h2>Join Inkwell</h2>
+    <p>Create your free account and start writing</p>
+    <div class="form-row"><label>Full name</label><input type="text" id="r-name" placeholder="Your name"/></div>
+    <div class="form-row"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"/></div>
+    <div class="form-row"><label>Password</label><input type="password" id="r-password" placeholder="Min 6 characters"/></div>
+    <p class="form-error" id="r-error" style="display:none"></p>
+    <button class="btn btn-primary full-w mt-1" onclick="doRegister()">Create account</button>
+    <div class="form-toggle">Have an account? <a onclick="showModal('login')">Sign in</a></div>
+  </div>`;
+}
+
+// ======= ACTIONS =======
+function setView(screen, id) {
+  view.screen = screen;
+  if (id) view.postId = id;
+  if (screen !== 'write') view.editPostId = null;
+  window.scrollTo(0,0);
+  render();
+}
+
+function filterByTag(tag) { view.filterTag = tag; render(); }
+
+function fillDemo() {
+  document.getElementById('m-email').value = 'eleanor@inkwell.io';
+  document.getElementById('m-password').value = 'demo123';
+}
+
+function doLogin() {
+  const email = document.getElementById('m-email')?.value?.trim();
+  const password = document.getElementById('m-password')?.value;
+  const u = D.users.find(u=>u.email===email && u.password===password);
+  if (!u) {
+    const err = document.getElementById('m-error');
+    err.textContent = 'Invalid email or password.'; err.style.display='block'; return;
+  }
+  D.currentUserId = u.id; saveData(D); hideModal(); toast('Welcome back, ' + u.name.split(' ')[0] + '!');
+}
+
+function doRegister() {
+  const name = document.getElementById('r-name')?.value?.trim();
+  const email = document.getElementById('r-email')?.value?.trim();
+  const password = document.getElementById('r-password')?.value;
+  const err = document.getElementById('r-error');
+  if (!name || name.length < 2) { err.textContent='Please enter your name.'; err.style.display='block'; return; }
+  if (!email || !email.includes('@')) { err.textContent='Please enter a valid email.'; err.style.display='block'; return; }
+  if (!password || password.length < 6) { err.textContent='Password must be at least 6 characters.'; err.style.display='block'; return; }
+  if (D.users.find(u=>u.email===email)) { err.textContent='An account with this email already exists.'; err.style.display='block'; return; }
+  const u = { id:'u'+uid(), name, email, password, bio:'' };
+  D.users.push(u); D.currentUserId = u.id; saveData(D); hideModal(); toast('Welcome to Inkwell, ' + name.split(' ')[0] + '!');
+}
+
+function logout() {
+  D.currentUserId = null; saveData(D); view.screen='home'; view.editPostId=null; render();
+}
+
+function selectTag(el, tag) {
+  document.querySelectorAll('.editor-tag').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function publishPost() {
+  const u = currentUser();
+  if (!u) { showModal('login'); return; }
+  const title = document.getElementById('ed-title')?.value?.trim();
+  const body = document.getElementById('ed-body')?.value?.trim();
+  const tag = document.querySelector('.editor-tag.sel')?.textContent || 'Essays';
+  if (!title) { toast('Please add a title.'); return; }
+  if (!body || body.length < 20) { toast('Please write at least a few sentences.'); return; }
+  const excerpt = body.replace(/\n/g,' ').slice(0,160) + (body.length>160?'…':'');
+
+  if (view.editPostId) {
+    const p = getPost(view.editPostId);
+    if (p) { p.title=title; p.body=body; p.excerpt=excerpt; p.tag=tag; }
+    toast('Post updated!');
+  } else {
+    D.posts.push({ id:'p'+uid(), authorId:u.id, title, tag, excerpt, body, createdAt:Date.now(), comments:[], likes:0 });
+    toast('Published!');
+  }
+  saveData(D); setView('home');
+}
+
+function editPost(postId) {
+  if (!currentUser()) { showModal('login'); return; }
+  view.editPostId = postId; setView('write');
+}
+
+function deletePost(postId) {
+  const post = getPost(postId);
+  if (!post || !currentUser() || currentUser().id !== post.authorId) return;
+  if (!confirm('Delete this post permanently?')) return;
+  D.posts = D.posts.filter(p=>p.id!==postId);
+  saveData(D); toast('Post deleted.'); setView('home');
+}
+
+function submitComment(postId) {
+  const u = currentUser();
+  if (!u) { showModal('login'); return; }
+  const input = document.getElementById('comment-input');
+  const text = input?.value?.trim();
+  if (!text) { toast('Please write something.'); return; }
+  const post = getPost(postId);
+  post.comments.push({ id:'c'+uid(), authorId:u.id, text, createdAt:Date.now() });
+  saveData(D); setView('post', postId); toast('Comment posted.');
+}
+
+function deleteComment(postId, commentId) {
+  const post = getPost(postId);
+  if (!post) return;
+  post.comments = post.comments.filter(c=>c.id!==commentId);
+  saveData(D); setView('post', postId); toast('Comment removed.');
+}
+
+function likePost(postId) {
+  const post = getPost(postId);
+  if (post) { post.likes = (post.likes||0) + 1; saveData(D); render(); toast('❤ Liked!'); }
+}
+
+// ======= HELPERS =======
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ======= INIT =======
+render();
+</script>
+</body>
+</html>
